@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToriML — The fastest way to optimize your machine learning models</title>
+  <meta name="description" content="ToriML is a hardware-aware optimizer that bridges the gap between R&D and model deployment in deep learning.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #ffffff;
+      --bg-soft:   #f5f5f3;
+      --bg-dark:   #0a0a0a;
+      --text:      #0a0a0a;
+      --text-inv:  #fafafa;
+      --text-2:    #6b6b6b;
+      --text-3:    #9a9a9a;
+      --border:    rgba(10,10,10,0.10);
+      --border-h:  rgba(10,10,10,0.25);
+      --border-d:  rgba(255,255,255,0.18);
+      --font:      'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --mono:      'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .nav-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-family: var(--font);
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--text-inv);
+    }
+    .btn-primary:hover { background: #1f1f1f; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border-h);
+    }
+    .btn-ghost:hover {
+      border-color: var(--text);
+      background: rgba(0,0,0,0.03);
+    }
+
+    .btn-lg {
+      padding: 0.875rem 1.9rem;
+      font-size: 0.95rem;
+    }
+
+    /* Dark variants (for use on dark sections) */
+    .on-dark .btn-primary {
+      background: var(--text-inv);
+      color: var(--text);
+    }
+    .on-dark .btn-primary:hover { background: #ffffff; }
+    .on-dark .btn-ghost {
+      color: var(--text-inv);
+      border-color: var(--border-d);
+    }
+    .on-dark .btn-ghost:hover {
+      border-color: var(--text-inv);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ===== SHELL ===== */
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+    }
+
+    /* ===== HERO ===== */
+    .hero-block {
+      background: var(--bg);
+      padding-top: 140px;
+      padding-bottom: 7rem;
+    }
+
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-2);
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero-tag .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--text);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.75rem, 7vw, 6rem);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+      max-width: 18ch;
+      margin-bottom: 2rem;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+      color: var(--text-2);
+      max-width: 540px;
+      line-height: 1.55;
+      margin-bottom: 2.5rem;
+      font-weight: 400;
+    }
+
+    .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+    /* ===== GENERIC BLOCK ===== */
+    .block {
+      padding: 7rem 0;
+    }
+
+    .block.soft {
+      background: var(--bg-soft);
+    }
+
+    .block.dark {
+      background: var(--bg-dark);
+      color: var(--text-inv);
+    }
+    .block.dark .section-h,
+    .block.dark .who-body p { color: var(--text-inv); }
+    .block.dark .eyebrow { color: var(--text-3); }
+    .block.dark .section-p,
+    .block.dark .question,
+    .block.dark .principle p { color: rgba(250,250,250,0.72); }
+
+    /* ===== EYEBROW / HEADING ===== */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-2);
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 14px;
+      height: 1px;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .section-h {
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+      max-width: 18ch;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    .section-p {
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      color: var(--text-2);
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    /* ===== WHAT WE DO ===== */
+    .what-we-do {
+      display: flex;
+      flex-direction: column;
+      gap: 3.5rem;
+    }
+
+    .what-we-do .section-p { max-width: 640px; }
+
+    .questions {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 820px;
+    }
+
+    .question {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.35;
+      letter-spacing: -0.022em;
+      padding: 1.75rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .question:first-child { border-top: none; padding-top: 0.25rem; }
+
+    .question .q-mark {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-3);
+    }
+
+    /* ===== PRINCIPLES ===== */
+    .principles-intro { margin-bottom: 4rem; max-width: 720px; }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .principle {
+      padding: 3.25rem 2.75rem;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+      transition: background 0.25s;
+    }
+
+    .principle:hover { background: #fafaf8; }
+    .principle:last-child { border-right: none; }
+
+    .principle-num {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-3);
+      letter-spacing: 0.04em;
+      margin-bottom: 2.5rem;
+    }
+
+    .principle h3 {
+      font-size: clamp(1.25rem, 2vw, 1.6rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+      color: var(--text);
+    }
+
+    .principle p {
+      font-size: 0.975rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-bottom: 0.85rem;
+    }
+
+    .principle p:last-child { margin-bottom: 0; }
+
+    /* ===== WHO WE ARE ===== */
+    .who {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .who-body p {
+      font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.4;
+      letter-spacing: -0.022em;
+      max-width: 820px;
+    }
+
+    /* ===== TRUSTED BY ===== */
+    .trusted-head {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .trusted-head .eyebrow {
+      display: inline-flex;
+      margin-bottom: 1rem;
+    }
+
+    .trusted-head h2 {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .partners-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 3rem 4rem;
+      padding: 1rem 0;
+    }
+
+    .partner-logo {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .partner-logo img {
+      max-height: 96px;
+      width: auto;
+      max-width: 240px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* ===== CTA BANNER ===== */
+    .cta-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .cta-inner h2 {
+      font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+      margin-bottom: 3rem;
+      max-width: 14ch;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 3rem 0 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-logo {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.875rem;
+      color: var(--text-2);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    .footer-right {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--text-2);
+      flex-wrap: wrap;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .what-we-do { grid-template-columns: 1fr; gap: 2.5rem; }
+      .principles { grid-template-columns: 1fr; }
+      .principle {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 2.5rem 0 !important;
+      }
+      .principle:last-child { border-bottom: none; }
+      .who { grid-template-columns: 1fr; gap: 2rem; }
+      .partners-row { gap: 2rem 3rem; }
+      .partner-logo img { max-height: 84px; max-width: 200px; }
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 1.25rem; }
+      .shell { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .partners-row { gap: 2rem 2.5rem; }
+      .partner-logo img { max-height: 72px; max-width: 180px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================
+       NAVBAR
+  ============================= -->
+  <nav>
+    <a href="#" class="nav-logo">ToriML</a>
+    <div class="nav-actions">
+      <a href="contact.html" class="btn btn-primary">Get Started</a>
+    </div>
+  </nav>
+
+
+  <!-- ============================
+       HERO
+  ============================= -->
+  <header class="hero-block">
+    <div class="shell hero-inner hero">
+      <span class="hero-tag"><span class="dot"></span>Hardware-aware ML optimization</span>
+      <h1>The fastest way to optimize your machine learning models.</h1>
+      <p class="hero-sub">
+        Find out, before deploying, if your model fits the requirements of your target use case.
+      </p>
+      <div class="hero-actions">
+        <a href="contact.html" class="btn btn-primary btn-lg">Learn more</a>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ============================
+       WHAT WE DO — soft bg
+  ============================= -->
+  <section id="what-we-do" class="block soft">
+    <div class="shell">
+      <div class="what-we-do">
+        <div>
+          <p class="eyebrow">What we do</p>
+          <h2 class="section-h">A hardware-aware optimizer for deep learning.</h2>
+          <p class="section-p">
+            ToriML is a hardware-aware optimizer that bridges the gap between R&amp;D
+            and model deployment in deep learning.
+          </p>
+        </div>
+        <div class="questions">
+          <div class="question">
+            <span class="q-mark">Q.</span>
+            Does your model run under the required frame rate across different smartphones?
+          </div>
+          <div class="question">
+            <span class="q-mark">Q.</span>
+            Can your hardware handle 25,000 requests p. sec. on your latest models?
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       PRINCIPLES — white
+  ============================= -->
+  <section id="principles" class="block">
+    <div class="shell">
+      <div class="principles-intro">
+        <p class="eyebrow">The Tori-engine</p>
+        <h2 class="section-h">Built upon three principles.</h2>
+      </div>
+
+      <div class="principles">
+
+        <div class="principle">
+          <div class="principle-num">01</div>
+          <h3>Reliability</h3>
+          <p>
+            Accelerate your MLOps workflow by getting reliable RUNTIME/POWER
+            performance measures, at development time.
+          </p>
+        </div>
+
+        <div class="principle">
+          <div class="principle-num">02</div>
+          <h3>Performance &amp; Lightweight</h3>
+          <p>
+            Get the most compact and efficient ML models, while maintaining
+            top prediction performance.
+          </p>
+          <p>Minimal resources are required to run the Tori-engine.</p>
+        </div>
+
+        <div class="principle">
+          <div class="principle-num">03</div>
+          <h3>Flexibility &amp; Speed</h3>
+          <p>Optimize and adapt models in a non-intrusive way.</p>
+          <p>
+            Don't switch to a new framework. Keep your custom data loader,
+            training, and validation environments.
+          </p>
+          <p>Tori operates on-premise. Keep your data private.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       WHO WE ARE — soft bg
+  ============================= -->
+  <section id="who-we-are" class="block soft">
+    <div class="shell">
+      <div class="who">
+        <div>
+          <p class="eyebrow">Who we are</p>
+          <h2 class="section-h">Bridging research and deployment.</h2>
+        </div>
+        <div class="who-body">
+          <p>
+            ToriML is a hardware-aware optimizer that bridges the gap between
+            R&amp;D and model deployment in deep learning — giving teams reliable
+            runtime and power measurements at development time, before they ship.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       TRUSTED BY — white
+  ============================= -->
+  <section id="trusted" class="block">
+    <div class="shell">
+      <div class="trusted-head">
+        <p class="eyebrow">Trusted by</p>
+        <h2>Backed by leading institutions and programs.</h2>
+      </div>
+
+      <div class="partners-row">
+        <div class="partner-logo" title="Europäische Union">
+          <img src="logos/eu.png" alt="Europäische Union">
+        </div>
+        <div class="partner-logo" title="Humboldt-Universität zu Berlin">
+          <img src="logos/humboldt.png" alt="Humboldt-Universität zu Berlin">
+        </div>
+        <div class="partner-logo" title="Senatsverwaltung für Stadtentwicklung und Wohnen">
+          <img src="logos/berlin.png" alt="Senatsverwaltung für Stadtentwicklung und Wohnen, Berlin">
+        </div>
+        <div class="partner-logo" title="Creative Destruction Lab">
+          <img src="logos/cdl.png" alt="Creative Destruction Lab">
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       LET'S WORK TOGETHER — dark
+  ============================= -->
+  <section class="block dark on-dark">
+    <div class="shell">
+      <div class="cta-inner">
+        <p class="eyebrow">Get in touch</p>
+        <h2>Let's work together.</h2>
+        <div class="hero-actions">
+          <a href="contact.html" class="btn btn-primary btn-lg">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       FOOTER
+  ============================= -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-logo">ToriML</span>
+        <ul class="footer-links">
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </div>
+      <div class="footer-right">
+        <a href="mailto:info@toriml.com">info@toriml.com</a>
+        <span>Vancouver, Canada</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
